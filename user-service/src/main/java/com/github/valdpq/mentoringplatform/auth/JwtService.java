@@ -1,6 +1,7 @@
 package com.github.valdpq.mentoringplatform.auth;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -21,13 +22,19 @@ public class JwtService {
     private long expiration;
 
     public String generateToken(UserDetails userDetails) {
-        return Jwts.builder()
+        JwtBuilder builder = Jwts.builder()
                 .subject(userDetails.getUsername())
                 .claim("role", userDetails.getAuthorities().iterator().next().getAuthority())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSigningKey())
-                .compact();
+                .signWith(getSigningKey());
+
+        if (userDetails instanceof AppUserDetails appUserDetails) {
+            builder.claim("userId", appUserDetails.getUserId());
+            builder.claim("profileId", appUserDetails.getProfileId());
+        }
+
+        return builder.compact();
     }
 
     public String extractUsername(String token) {

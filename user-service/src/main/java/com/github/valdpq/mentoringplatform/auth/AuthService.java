@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +32,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest registerRequest) {
+
+        Long profileId;
+
         if (userRepository.existsByEmail(registerRequest.email())) {
             throw new EmailAlreadyExistsException("Email already exists");
         }
@@ -52,6 +54,7 @@ public class AuthService {
                     .build();
 
             mentorRepository.save(mentor);
+            profileId = mentor.getId();
         } else {
             Student student = Student.builder()
                     .user(user)
@@ -60,9 +63,10 @@ public class AuthService {
                     .build();
 
             studentRepository.save(student);
+            profileId = student.getId();
         }
 
-        return new AuthResponse(generateTokenFromUser(user));
+        return new AuthResponse(jwtService.generateToken(new AppUserDetails(user, profileId)));
     }
 
     public AuthResponse login(LoginRequest loginRequest) {
@@ -72,13 +76,5 @@ public class AuthService {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String token = jwtService.generateToken(userDetails);
         return new AuthResponse(token);
-    }
-
-    private String generateTokenFromUser(User user) {
-        return jwtService.generateToken(org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .authorities(new SimpleGrantedAuthority("ROLE_" + user.getRole()))
-                .build());
     }
 }
