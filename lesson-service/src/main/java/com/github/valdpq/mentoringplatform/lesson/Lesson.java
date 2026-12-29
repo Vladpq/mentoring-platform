@@ -1,7 +1,5 @@
 package com.github.valdpq.mentoringplatform.lesson;
 
-import com.github.valdpq.mentoringplatform.mentor.Mentor;
-import com.github.valdpq.mentoringplatform.student.Student;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,13 +18,17 @@ public class Lesson {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "mentor_id", nullable = false)
-    private Mentor mentor;
+    @Column(name = "mentor_id", nullable = false)
+    private Long mentorId;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "student_id", nullable = false)
-    private Student student;
+    @Column(name = "student_id", nullable = false)
+    private Long studentId;
+
+    @Column(name = "mentor_name", nullable = false)
+    private String mentorName;
+
+    @Column(name = "student_name", nullable = false)
+    private String studentName;
 
     @Column(nullable = false)
     private String topic;

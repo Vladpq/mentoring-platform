@@ -16,8 +16,8 @@ public record LessonResponse(
 ) {
     public static LessonResponse fromEntity(Lesson lesson) {
         return new LessonResponse(lesson.getId(),
-                lesson.getMentor().getFirstName() + " " + lesson.getMentor().getLastName(),
-                lesson.getStudent().getFirstName() + " " + lesson.getStudent().getLastName(),
+                lesson.getMentorName(),
+                lesson.getStudentName(),
                 lesson.getTopic(),
                 lesson.getStartTime(),
                 lesson.getDurationMinutes(),
