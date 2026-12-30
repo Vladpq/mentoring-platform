@@ -1,6 +1,5 @@
 package com.github.valdpq.mentoringplatform.review;
 
-import com.github.valdpq.mentoringplatform.lesson.Lesson;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,9 +18,14 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "lesson_id")
-    private Lesson lesson;
+    @Column(name = "lesson_id", nullable = false)
+    private Long lessonId;
+
+    @Column(name = "mentor_id")
+    private Long mentorId;
+
+    @Column(name = "student_name", nullable = false)
+    private String studentName;
 
     private String comment;
 

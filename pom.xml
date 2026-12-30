@@ -21,6 +21,7 @@
 		<module>user-service</module>
         <module>lesson-service</module>
         <module>common</module>
+		<module>review-service</module>
 	</modules>
 
 	<url/>

@@ -16,9 +16,8 @@ public record ReviewResponse(
     public static ReviewResponse fromEntity(Review review) {
         return new ReviewResponse(
                 review.getId(),
-                review.getLesson().getId(),
-                review.getLesson().getStudent().getFirstName() + " " +
-                        review.getLesson().getStudent().getLastName(),
+                review.getLessonId(),
+                review.getStudentName(),
                 review.getComment(),
                 review.getRating(),
                 review.getCreatedAt()

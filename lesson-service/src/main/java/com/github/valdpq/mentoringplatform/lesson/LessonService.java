@@ -39,7 +39,7 @@ public class LessonService {
                     request.startTime().plusMinutes(request.durationMinutes()), request.startTime())) {
                 throw new LessonOverlapException("Lesson time conflicts with an existing booking");
             }
-            lessonRepository.saveAndFlush(lesson);
+            lessonRepository.save(lesson);
         }
         return LessonResponse.fromEntity(lesson);
     }
