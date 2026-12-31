@@ -1,16 +1,42 @@
 name: mentoring-c
 
 services:
-  postgres:
+  user-db:
     image: postgres:15.1-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: user_db
+      POSTGRES_USER: user_app
+      POSTGRES_PASSWORD: user_pass
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - user_db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: [ "CMD-SHELL", "pg_isready -U user_app -d user_db" ]
+      interval: 5s
+      retries: 10
+
+  lesson-db:
+    image: postgres:15.1-alpine
+    environment:
+      POSTGRES_DB: lesson_db
+      POSTGRES_USER: lesson_app
+      POSTGRES_PASSWORD: lesson_pass
+    volumes:
+      - lesson_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U lesson_app -d lesson_db" ]
+      interval: 5s
+      retries: 10
+
+  review-db:
+    image: postgres:15.1-alpine
+    environment:
+      POSTGRES_DB: review_db
+      POSTGRES_USER: review_app
+      POSTGRES_PASSWORD: review_pass
+    volumes:
+      - review_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U review_app -d review_db" ]
       interval: 5s
       retries: 10
 
@@ -36,14 +62,14 @@ services:
         MODULE: user-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      DB_USERNAME: ${POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_URL: jdbc:postgresql://user-db:5432/user_db
+      DB_USERNAME: user_app
+      DB_PASSWORD: user_pass
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION: ${JWT_EXPIRATION}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
-      postgres:
+      user-db:
         condition: service_healthy
 
   lesson-service:
@@ -52,13 +78,19 @@ services:
       args:
         MODULE: lesson-service
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      DB_USERNAME: ${POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_URL: jdbc:postgresql://lesson-db:5432/lesson_db
+      DB_USERNAME: lesson_app
+      DB_PASSWORD: lesson_pass
       JWT_SECRET: ${JWT_SECRET}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       USER_SERVICE_URL: http://user-service:8080
-    depends_on: [user-service, kafka]
+    depends_on:
+      lesson-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      kafka:
+        condition: service_started
 
   review-service:
     build:
@@ -66,13 +98,17 @@ services:
       args:
         MODULE: review-service
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      DB_USERNAME: ${POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_URL: jdbc:postgresql://review-db:5432/review_db
+      DB_USERNAME: review_app
+      DB_PASSWORD: review_pass
       JWT_SECRET: ${JWT_SECRET}
       USER_SERVICE_URL: http://user-service:8080
       LESSON_SERVICE_URL: http://lesson-service:8080
-    depends_on: [lesson-service]
+    depends_on:
+      review-db:
+        condition: service_healthy
+      lesson-service:
+        condition: service_started
 
   gateway:
     build:
@@ -83,4 +119,6 @@ services:
     depends_on: [ user-service, lesson-service, review-service ]
 
 volumes:
-  postgres_data:
+  user_db_data:
+  lesson_db_data:
+  review_db_data:
