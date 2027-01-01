@@ -10,7 +10,8 @@ public record ReviewResponse(
         String studentName,
         String comment,
         Integer rating,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String status
 ) {
 
     public static ReviewResponse fromEntity(Review review) {
@@ -20,7 +21,8 @@ public record ReviewResponse(
                 review.getStudentName(),
                 review.getComment(),
                 review.getRating(),
-                review.getCreatedAt()
+                review.getCreatedAt(),
+                review.getStatus()
         );
     }
 }

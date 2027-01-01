@@ -17,7 +17,7 @@ $start = (Get-Date).AddDays(3).ToString("yyyy-MM-ddTHH:mm:ss")
 $lesson = Post "$l/api/lessons" @{mentorId=$mentorId; topic="Java"; startTime=$start; durationMinutes=60} $student
 "Booked lesson $($lesson.id)"
 
-Read-Host "Зупиніть Kafka і натисніть Enter"
+Read-Host "Stop Kafka and press Enter"
 Invoke-RestMethod -Method Patch -Uri "$l/api/lessons/$($lesson.id)/status" -Headers @{Authorization="Bearer $mentor"} -ContentType "application/json" -Body '{"newStatus":"COMPLETED"}'
 
 Post "$r/api/lessons/$($lesson.id)/review" @{comment="Great"; rating=5} $student

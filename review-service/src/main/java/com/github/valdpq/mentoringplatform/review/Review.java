@@ -34,4 +34,7 @@ public class Review {
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Builder.Default
+    private String status = "PENDING";
 }

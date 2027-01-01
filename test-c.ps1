@@ -20,5 +20,6 @@ $lesson = Post "$l/api/lessons" @{mentorId=$mentorId; topic="Java"; startTime=$s
 Invoke-RestMethod -Method Patch -Uri "$l/api/lessons/$($lesson.id)/status" -Headers @{Authorization="Bearer $mentor"} -ContentType "application/json" -Body '{"newStatus":"COMPLETED"}'
 
 Post "$r/api/lessons/$($lesson.id)/review" @{comment="Great"; rating=5} $student
+Start-Sleep -Seconds 10
 Invoke-RestMethod "$r/api/mentors/$mentorId/reviews" | ConvertTo-Json -Depth 4
 (Invoke-RestMethod "$u/api/mentors?size=1000").content | Where-Object id -eq $mentorId

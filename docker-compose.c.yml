@@ -104,10 +104,13 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       USER_SERVICE_URL: http://user-service:8080
       LESSON_SERVICE_URL: http://lesson-service:8080
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
       review-db:
         condition: service_healthy
       lesson-service:
+        condition: service_started
+      kafka:
         condition: service_started
 
   gateway:
