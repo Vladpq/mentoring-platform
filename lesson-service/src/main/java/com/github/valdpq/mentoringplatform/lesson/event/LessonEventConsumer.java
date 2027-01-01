@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
@@ -13,10 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class LessonEventConsumer {
 
     private final LessonRepository lessonRepository;
+    private final JsonMapper jsonMapper;
 
     @KafkaListener(topics = "lesson-completed", groupId = "mentoring-platform")
     @Transactional
-    public void handleLessonCompleted(LessonCompletedEvent event) {
+    public void handleLessonCompleted(String json) {
+
+        LessonCompletedEvent event = jsonMapper.readValue(json, LessonCompletedEvent.class);
 
         lessonRepository.markReviewReminderSent(event.lessonId());
 
