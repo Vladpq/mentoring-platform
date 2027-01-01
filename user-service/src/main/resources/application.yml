@@ -19,7 +19,9 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-
+logging:
+  pattern:
+    correlation: "[%X{cid:-}] "
 jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:9000000}

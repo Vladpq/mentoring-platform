@@ -4,6 +4,7 @@ import com.github.valdpq.mentoringplatform.common.security.TokenUser;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -51,6 +52,7 @@ public class ServiceClients {
     private LessonInfo callLesson(Long id) {
         return lessons.get().uri("/internal/lessons/{id}", id)
                 .header("Authorization", "Bearer " + TokenUser.current().token())
+                .header("X-Correlation-Id", MDC.get("cid"))
                 .retrieve()
                 .onStatus(status -> status.value() == 404, (req, res) -> {
                     throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lesson not found");
